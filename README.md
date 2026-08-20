@@ -1,5 +1,7 @@
 # Moldado na Dor — Treinos Oldschool (React + Tailwind)
 
+🔗 **Site publicado:** https://thiagomr00781.github.io/moldado-na-dor/
+
 Site pessoal (React, não app nativo) pra acompanhar o programa de treino
 (semanas 1 a 8), com uma galeria de foto/vídeo por exercício salva num
 banco de dados simples no servidor.
@@ -32,7 +34,7 @@ Render). Resumindo o funcionamento:
   `npm run list-exercises`). Como o mesmo exercício se repete em várias
   semanas, uma foto só já cobre todas as ocorrências dele.
 - Já tem fotos baixadas com outros nomes? `node scripts/importar-fotos.mjs
-  <pasta>` importa e renomeia tudo de uma vez, casando pelo nome.
+<pasta>` importa e renomeia tudo de uma vez, casando pelo nome.
 - Salve a foto como `public/exercicios/rosca_alternada.jpg` (ou
   `.png`/`.webp`/`.gif`; para vídeo, `.mp4`/`.webm`) e ela aparece sozinha
   em todo card daquele exercício.
@@ -151,6 +153,11 @@ O projeto já vem com um workflow pronto em
 `.github/workflows/deploy-gh-pages.yml` que builda e publica o site
 sozinho a cada push.
 
+> Este repositório **já está publicado** em
+> https://thiagomr00781.github.io/moldado-na-dor/ — a cada push na `main`,
+> o workflow reconstrói e republica o site sozinho. O passo a passo abaixo
+> serve de referência caso você clone o projeto pra outra conta/repositório.
+
 ### Passo a passo
 
 **1) Suba o projeto pro GitHub**, se ainda não tiver feito:
@@ -165,9 +172,10 @@ git push -u origin main
 ```
 
 **2) Ative o GitHub Pages com origem "GitHub Actions":**
-   - No repositório, vá em **Settings → Pages**.
-   - Em **Build and deployment → Source**, escolha **GitHub Actions**
-     (não é "Deploy from a branch" dessa vez).
+
+- No repositório, vá em **Settings → Pages**.
+- Em **Build and deployment → Source**, escolha **GitHub Actions**
+  (não é "Deploy from a branch" dessa vez).
 
 **3) Pronto.** O push do passo 1 já disparou o workflow — acompanhe em
 **Actions**, na aba do repositório. Quando terminar (ícone verde), volte
@@ -209,7 +217,7 @@ Essa é a forma recomendada: o **front-end** vira um **Static Site** (grátis,
 serve por CDN, nunca "dorme") e o **backend** vira um **Web Service** (Node)
 à parte, só respondendo a API de fotos.
 
-Por que separar? No plano grátis do Render, *Web Services* hibernam depois
+Por que separar? No plano grátis do Render, _Web Services_ hibernam depois
 de ~15 min sem uso e levam uns 30-50s pra acordar na visita seguinte. Deixando
 tudo junto, o site inteiro ficaria lento nesse primeiro acesso. Separado, só
 a galeria de fotos (que fala com a API sob demanda) sofre esse atraso — os
@@ -218,31 +226,34 @@ treinos aparecem na hora, sempre, vindos do CDN estático.
 ### Passo a passo manual
 
 **1) Backend (API + fotos) — "New Web Service"**
-   - Conecte o repositório no Render.
-   - Environment: `Node`.
-   - Build command: `npm install`
-   - Start command: `node server.js`
-   - Plan: Free (pra começar).
-   - Anote a URL pública gerada, algo como
-     `https://moldado-na-dor-api.onrender.com`.
+
+- Conecte o repositório no Render.
+- Environment: `Node`.
+- Build command: `npm install`
+- Start command: `node server.js`
+- Plan: Free (pra começar).
+- Anote a URL pública gerada, algo como
+  `https://moldado-na-dor-api.onrender.com`.
 
 **2) Front-end — "New Static Site"**
-   - Mesmo repositório.
-   - Build command: `npm install && npm run build`
-   - Publish directory: `dist`
-   - Em **Environment Variables**, adicione `VITE_API_URL` com a URL do
-     passo 1 (ex: `https://moldado-na-dor-api.onrender.com`) — isso precisa
-     estar definido **antes do build**, porque o Vite injeta esse valor no
-     código nesse momento.
-   - Em **Redirects/Rewrites**, adicione uma regra `/*` → `/index.html`
-     (rewrite), pra recarregar a página funcionar direito.
+
+- Mesmo repositório.
+- Build command: `npm install && npm run build`
+- Publish directory: `dist`
+- Em **Environment Variables**, adicione `VITE_API_URL` com a URL do
+  passo 1 (ex: `https://moldado-na-dor-api.onrender.com`) — isso precisa
+  estar definido **antes do build**, porque o Vite injeta esse valor no
+  código nesse momento.
+- Em **Redirects/Rewrites**, adicione uma regra `/*` → `/index.html`
+  (rewrite), pra recarregar a página funcionar direito.
 
 **3) Fechar o CORS**
-   - Volte no serviço da API (passo 1) → Environment → adicione
-     `CORS_ORIGIN` com a URL do site estático (ex:
-     `https://moldado-na-dor-web.onrender.com`). Isso restringe quem pode
-     chamar a API só ao seu próprio site (mais seguro que deixar `*`).
-   - Redeploy o backend pra aplicar.
+
+- Volte no serviço da API (passo 1) → Environment → adicione
+  `CORS_ORIGIN` com a URL do site estático (ex:
+  `https://moldado-na-dor-web.onrender.com`). Isso restringe quem pode
+  chamar a API só ao seu próprio site (mais seguro que deixar `*`).
+- Redeploy o backend pra aplicar.
 
 ### Atalho: Blueprint (`render.yaml`)
 
@@ -255,7 +266,7 @@ que ele depende de algo que só existe depois do primeiro deploy).
 
 ### ⚠️ Sobre o armazenamento das fotos
 
-No plano **gratuito** do Render, o disco do Web Service é *efêmero*: toda
+No plano **gratuito** do Render, o disco do Web Service é _efêmero_: toda
 vez que o serviço hiberna e acorda de novo (ou você faz um redeploy), o
 sistema de arquivos volta "limpo" — ou seja, `uploads/` e `data/db.json`
 **podem ser apagados**. Pra fotos que precisam durar de verdade:
