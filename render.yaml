@@ -1,0 +1,36 @@
+# Blueprint do Render (opcional): cria os dois serviços de uma vez só.
+# Dashboard do Render → New → Blueprint → conecte este repositório.
+#
+# Se preferir configurar na mão (também funciona bem, e é mais fácil de
+# entender o que está acontecendo), veja o passo a passo no README.md —
+# esse arquivo é só um atalho.
+
+services:
+  # ---- Backend: API + banco de dados das fotos ----
+  - type: web
+    name: moldado-na-dor-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: CORS_ORIGIN
+        sync: false # depois de criar o site estático, cole a URL dele aqui
+
+  # ---- Frontend: site estático (React buildado) ----
+  - type: web
+    name: moldado-na-dor-web
+    runtime: static
+    buildCommand: >-
+      export VITE_API_URL="https://${API_HOST}" && npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: API_HOST
+        fromService:
+          type: web
+          name: moldado-na-dor-api
+          property: host
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

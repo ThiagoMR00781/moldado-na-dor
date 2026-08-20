@@ -1,0 +1,71 @@
+name: Deploy no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      # Descobre o caminho base certo: se o repositório se chama
+      # "usuario.github.io", o site fica na raiz do domínio ("/").
+      # Em qualquer outro nome, o GitHub Pages publica em
+      # "usuario.github.io/nome-do-repo/", então o base precisa ser
+      # "/nome-do-repo/" pra CSS/JS/imagens carregarem certinho.
+      - name: Descobrir caminho base
+        id: basepath
+        run: |
+          REPO_NAME="${{ github.event.repository.name }}"
+          if [[ "$REPO_NAME" == *.github.io ]]; then
+            echo "base=/" >> "$GITHUB_OUTPUT"
+          else
+            echo "base=/$REPO_NAME/" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build (sem o botão de upload — não há backend no GitHub Pages)
+        run: npm run build
+        env:
+          VITE_BASE_PATH: ${{ steps.basepath.outputs.base }}
+          VITE_ENABLE_UPLOAD: 'false'
+
+      - name: Preparar o GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar o build como artefato
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
